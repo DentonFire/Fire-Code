@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Denton Fire Code Lookup | Denton Fire Department</title>
+<meta name="description" content="Enter your address and the Denton Fire Department tells you the open burning, grill, and fireworks rules where you live, with a live county burn ban check." />
+<meta name="theme-color" content="#152a40" />
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'sans-serif'],
+        },
+        colors: {
+          navy: '#152a40',
+          red: '#bf2726',
+          gold: '#f9c031',
+          ok: '#16794a',
+          warn: '#b45309',
+          stop: '#bf2726'
+        },
+        boxShadow: {
+          'fab': '0 8px 30px rgba(0, 0, 0, 0.15)',
+          'fab-hover': '0 10px 40px rgba(249, 192, 49, 0.4)',
+        }
+      }
+    }
+  }
+</script>
+<style>
+    /* Custom styles for elements difficult to handle purely with utility classes */
+    body { background-color: #f3f4f6; -webkit-font-smoothing: antialiased; }
+    .pattern-bg {
+        background-color: #152a40;
+        background-image: url('https://www.transparenttextures.com/patterns/cubes.png');
+    }
+    /* Hide scrollbar for suggestions but keep functionality */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    
+    /* Loader animation */
+    .spinner {
+        border: 2px solid rgba(203, 213, 225, 0.5);
+        border-top-color: currentColor;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body class="text-gray-800 antialiased flex flex-col min-h-screen">
+
+<header class="pattern-bg text-white text-center pt-10 pb-8 px-5 shadow-inner">
+  <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-gold mb-2">Denton Fire Department &bull; Community Risk Reduction</p>
+  <h1 class="text-3xl md:text-4xl font-black leading-tight mb-2">Denton Fire Code Lookup</h1>
+  <p class="text-blue-100 text-sm md:text-base max-w-xl mx-auto mb-5">Type your address. We will tell you the rules where you live.</p>
+  <span class="inline-block bg-gold text-navy font-extrabold text-xs px-4 py-2 rounded-lg shadow-sm">Know before you light</span>
+</header>
+
+<main class="flex-grow w-full max-w-3xl mx-auto px-4 sm:px-6 pb-24 pt-6 relative z-10 -mt-4">
+  
+  <div class="bg-white rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] p-5 sm:p-7 mb-6 relative">
+    <h2 class="text-xl font-black text-navy mb-1">Find your address</h2>
+    <p class="text-sm text-gray-500 mb-5 leading-relaxed">Open burning, grill, and fireworks rules change depending on whether you are inside the city limits or in the county. Enter your address and we will figure that out for you.</p>
+    
+    <label for="addr" class="block font-bold text-navy text-sm mb-2">Street address</label>
+    <div class="relative z-30">
+      <div class="relative">
+        <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+        <input type="text" id="addr" autocomplete="off" placeholder="Start typing, e.g. 215 E McKinney St" aria-label="Street address" 
+            class="w-full pl-11 pr-4 py-3.5 text-base border-2 border-gray-200 rounded-xl text-navy font-semibold focus:outline-none focus:border-navy focus:ring-4 focus:ring-blue-50 transition-all placeholder:font-normal placeholder:text-gray-400" />
+      </div>
+      
+      <!-- Suggestions Dropdown -->
+      <div id="suggest" class="absolute left-0 right-0 top-[calc(100%+8px)] bg-white border border-gray-100 rounded-xl shadow-xl overflow-hidden hidden max-h-72 overflow-y-auto no-scrollbar flex-col divide-y divide-gray-50"></div>
+    </div>
+    
+    <button id="goBtn" disabled class="w-full mt-4 bg-red hover:bg-[#a51f1f] disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed text-white font-extrabold text-base py-3.5 px-6 rounded-xl transition-colors duration-200 flex justify-center items-center gap-2">
+        Show my fire rules
+    </button>
+    <p class="text-xs text-gray-400 mt-3 text-center" id="typeHint">Pick your address from the list, or type it in full and tap the button.</p>
+  </div>
+
+  <div id="result" class="space-y-4 hidden"></div>
+
+  <div class="mt-8 pt-8 border-t border-gray-200">
+    <p class="text-xs text-gray-500 text-center leading-relaxed max-w-2xl mx-auto">
+      This tool is a plain-language guide for residents, not legal advice or an official code interpretation.
+      Jurisdiction is detected using U.S. Census boundaries and may be approximate near city limits.
+      Codes are summarized from the City of Denton adopted 2021 International Fire Code (Ord. 22-663) and Texas outdoor burning rules.
+      Confirm current requirements with the Denton Fire Marshal's Office before you burn, build, or grill near a structure.
+    </p>
+  </div>
+</main>
+
+<footer class="bg-navy text-blue-100 text-center pt-10 pb-[calc(2rem+env(safe-area-inset-bottom))] px-6 border-t-[6px] border-gold mt-auto">
+  <p class="text-red font-black tracking-[0.2em] uppercase text-xs mb-3">Excellence Through Preparedness</p>
+  <p class="text-gold font-bold tracking-widest uppercase text-sm mb-1">Denton Fire Department</p>
+  <p class="text-sm mb-2 opacity-80">Community Risk Reduction</p>
+  <p class="text-sm font-medium">
+    <a href="tel:9403498840" class="hover:text-white transition-colors">(940) 349-8840</a> &bull; 
+    <a href="https://dentonfire.com" target="_blank" rel="noopener" class="hover:text-white transition-colors underline decoration-blue-400/30 underline-offset-4">dentonfire.com</a>
+  </p>
+</footer>
+
+<!-- QR share FAB -->
+<div class="fixed bottom-6 right-6 md:bottom-6 md:right-6 z-50 pb-[env(safe-area-inset-bottom)] pr-[env(safe-area-inset-right)]">
+    <button id="qrFab" aria-label="Scan for Mobile Access" title="Scan for Mobile Access" class="group bg-gold text-navy w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center shadow-[0_20px_25px_-5px_rgba(0,0,0,0.3)] border-2 border-[#d4a020] cursor-pointer transition-all duration-200 hover:bg-[#d4a020] hover:scale-110 backdrop-blur-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-7 h-7 md:w-8 md:h-8 text-navy transition-colors duration-200">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75Z" />
+        </svg>
+    </button>
+</div>
+
+<!-- Restyled QR Modal -->
+<div id="qrOverlay" role="dialog" aria-modal="true" aria-label="Scan for Mobile Access" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <!-- Backdrop -->
+    <div id="qrBackdrop" class="absolute inset-0 bg-[#152a40]/80 backdrop-blur-[4px] transition-opacity duration-300 opacity-0"></div>
+    
+    <!-- Panel -->
+    <div id="qrModal" class="relative bg-white rounded-xl shadow-[0_20px_25px_-5px_rgba(0,0,0,0.1),0_8px_10px_-6px_rgba(0,0,0,0.1)] w-full max-w-[384px] overflow-hidden text-center transform scale-95 opacity-0 transition-all duration-200 z-50">
+        <div class="p-6">
+            <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#152a40]/10">
+                <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-6 w-6 text-navy">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75Z" />
+                </svg>
+            </div>
+            <h3 class="text-base font-semibold text-gray-900 mb-2">Scan for Mobile Access</h3>
+            <p class="text-sm text-gray-500 mb-4">Scan this code to open this resource on your mobile device.</p>
+            
+            <div class="flex justify-center p-2 border border-gray-100 rounded-lg bg-gray-50 mb-0">
+                <div id="qrCanvas" class="w-[192px] h-[192px] mix-blend-multiply flex items-center justify-center"></div>
+            </div>
+        </div>
+        <div class="bg-gray-50 px-6 py-3 flex justify-end">
+            <button id="qrClose" type="button" class="w-full sm:w-auto inline-flex justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 transition-colors">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/* ---------- Config ---------- */
+var DEFAULT_URL = "https://dentonfire.github.io/fire-code-lookup/";
+var DENTON = {lat:33.2148, lon:-97.1331};
+var PHOTON = "https://photon.komoot.io/api/";
+var NOMINATIM = "https://nominatim.openstreetmap.org/search";
+var CENSUS_COORD = "https://geocoding.geo.census.gov/geocoder/geographies/coordinates";
+var CENSUS_PARAMS = "benchmark=Public_AR_Current&vintage=Current_Current&layers=Incorporated%20Places,Counties&format=jsonp";
+var COUNTY_BURN_PAGE = "https://www.dentoncounty.gov/238/Outdoor-Burning";
+var TFS_BURNBAN_QUERY = "https://tfsgis.tfs.tamu.edu/arcgis/rest/services/BurnBan/BurnBan/MapServer/0/query?where=1%3D1&outFields=*&returnGeometry=false&f=json";
+
+/* ---------- Rule content generated with Tailwind classes ---------- */
+function ruleCard(level, eyebrow, title, badge, bodyHTML, citation){
+  var colors = {
+    stop: { border: 'border-stop', bg: 'bg-red-50 text-stop', text: 'text-stop', badgeBg: 'bg-red-100 text-stop' },
+    warn: { border: 'border-warn', bg: 'bg-orange-50 text-warn', text: 'text-warn', badgeBg: 'bg-orange-100 text-warn' },
+    ok: { border: 'border-ok', bg: 'bg-green-50 text-ok', text: 'text-ok', badgeBg: 'bg-green-100 text-ok' }
+  }[level];
+
+  return '<div class="bg-white rounded-2xl shadow-sm border border-gray-100 border-l-[6px] '+colors.border+' p-5 sm:p-6 transition-all hover:shadow-md">' +
+    '<p class="text-[10px] font-extrabold tracking-[0.2em] uppercase mb-1.5 '+colors.text+'">' + eyebrow + '</p>' +
+    '<span class="inline-block px-3 py-1 rounded-full text-xs font-black mb-3 '+colors.badgeBg+'">' + badge + '</span>' +
+    '<h3 class="text-lg sm:text-xl font-black text-navy mb-3 leading-tight">' + title + '</h3>' +
+    '<div class="text-gray-600 text-sm sm:text-[15px] space-y-3 leading-relaxed">' + bodyHTML + '</div>' +
+    '<p class="text-[11.5px] text-gray-400 border-t border-dashed border-gray-200 pt-3 mt-4 leading-relaxed">' + citation + '</p>' +
+    '</div>';
+}
+
+var CITY_RULES = [
+  ruleCard('stop','Open burning','Outdoor burning is not allowed','Prohibited in the city',
+    '<p>You may not burn brush, leaves, trash, yard waste, or debris anywhere inside the city limits, and recreational fires and bonfires are prohibited. The code requires 300 feet of clearance from any structure, which no city lot can meet, so the answer inside the city is always no.</p>'+
+    '<p><strong class="text-gray-800">Instead:</strong> bag yard waste for collection or haul it to the drop-off. Cooking on a grill is treated separately (below).</p>',
+    '<strong class="text-gray-600">2021 IFC &sect;307.4, &sect;307.4.1, &sect;307.4.2</strong> as adopted by the City of Denton (Ord. 22-663).'),
+  ruleCard('warn','Grills &amp; open-flame cooking','Keep the grill 10 feet out','10 ft &bull; not on balconies',
+    '<p>Charcoal and open-flame cooking devices may not be used on combustible balconies or within 10 feet of combustible construction. That is the rule for apartments, condos, and townhomes with three or more units.</p>'+
+    '<p><strong class="text-gray-800">Houses and duplexes are exempt from the code requirement</strong>, and small tabletop propane devices and fully sprinklered buildings have limited exceptions. But the fire does not read the code: grills against fences and under overhangs are a leading cause of home fires. DFD recommends 10 feet of clearance for every home, off decks, patios, and out from under eaves.</p>',
+    '<strong class="text-gray-600">2021 IFC &sect;308.1.4.</strong> Exceptions: one- and two-family dwellings; sprinklered buildings; LP-gas containers 2.5 lb water capacity or less.'),
+  ruleCard('stop','Fireworks','Fireworks are prohibited','Illegal in the city',
+    '<p>Possession, sale, storage, and use of fireworks are all prohibited within the city limits, including the days around July 4th and New Year&rsquo;s. Enjoy a permitted public display instead.</p>',
+    '<strong class="text-gray-600">2021 IFC &sect;5601.1.3</strong> as adopted by the City of Denton.')
+];
+
+var COUNTY_RULES = [
+  ruleCard('warn','Open burning','Allowed only when there is no ban','Conditional',
+    '<p>In unincorporated Denton County you may burn outdoors <strong class="text-gray-800">only when no burn ban is in effect</strong> and only under Texas outdoor-burning rules: daylight hours, constant attendance until fully out, no household trash or heavy smoke, safe distance from structures and roads, and mindful of wind and dry conditions. During a burn ban, all outdoor burning is prohibited.</p><p>Check the live status below before you light anything.</p>',
+    '<strong class="text-gray-600">Texas outdoor burning rules (30 TAC &sect;111.209)</strong> and current Denton County Commissioners Court burn ban orders.'),
+  ruleCard('ok','Grills &amp; open-flame cooking','Grill with common-sense clearance','Fewer restrictions',
+    '<p>The city&rsquo;s 10-foot balcony rule does not apply the same way outside the city, but the fire risk is identical. Keep any grill at least 10 feet from the house, fences, and dry vegetation, off wood decks and covered patios, and never leave it unattended. Dry rural grass spreads a spilled ember fast.</p>',
+    'Best-practice guidance; no city open-flame ordinance applies in unincorporated areas.'),
+  ruleCard('warn','Fireworks','Often legal, but restricted in dry weather','Check county orders',
+    '<p>Fireworks are generally legal in unincorporated Denton County, outside any city limits and city ETJ. But the Commissioners Court can restrict certain aerial and &ldquo;restricted&rdquo; fireworks during dry conditions, and a burn ban further limits use. Confirm current county orders before buying or lighting.</p>',
+    'Texas Occupations Code Ch. 2154 and Denton County fireworks orders. See <a href="https://www.dentoncounty.gov/229/Fireworks" class="text-navy font-bold underline" target="_blank" rel="noopener">Denton County Fireworks</a>.')
+];
+
+/* ---------- STREAMING_CHUNK:Geocoding and Input Handling ---------- */
+var addr = document.getElementById('addr');
+var suggestBox = document.getElementById('suggest');
+var goBtn = document.getElementById('goBtn');
+var picked = null;
+var debounceT = null, reqSeq = 0;
+
+function esc(s){ return String(s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+function photonSuggest(q){
+  var url = PHOTON+'?limit=6&lang=en&lat='+DENTON.lat+'&lon='+DENTON.lon+'&q='+encodeURIComponent(q);
+  return fetch(url).then(function(r){return r.json();}).then(function(d){
+    return (d.features||[]).map(function(f){
+      var p=f.properties||{}, c=f.geometry.coordinates;
+      return {lon:c[0], lat:c[1],
+        line1:[p.housenumber,p.street].filter(Boolean).join(' ')||p.name||'',
+        line2:[p.city||p.county,p.state,p.postcode].filter(Boolean).join(', '),
+        us:(!p.countrycode||p.countrycode==='US')};
+    }).filter(function(x){return x.us && x.line1;});
+  });
+}
+
+function nominatimSuggest(q){
+  var url = NOMINATIM+'?format=jsonv2&addressdetails=1&countrycodes=us&limit=6'+
+    '&viewbox=-97.55,33.45,-96.75,32.95&bounded=0&q='+encodeURIComponent(q);
+  return fetch(url,{headers:{'Accept':'application/json'}}).then(function(r){return r.json();}).then(function(arr){
+    return (arr||[]).map(function(o){
+      var a=o.address||{};
+      return {lon:parseFloat(o.lon), lat:parseFloat(o.lat),
+        line1:[a.house_number,a.road].filter(Boolean).join(' ')||o.name||(o.display_name||'').split(',')[0],
+        line2:[(a.city||a.town||a.village||a.hamlet||a.county),a.state,a.postcode].filter(Boolean).join(', ')};
+    }).filter(function(x){return x.line1;});
+  });
+}
+
+function getSuggest(q){
+  return photonSuggest(q).then(function(list){
+    return (list && list.length) ? list : nominatimSuggest(q);
+  }).catch(function(){ return nominatimSuggest(q).catch(function(){ return []; }); });
+}
+
+addr.addEventListener('input', function(){
+  picked = null;
+  var q = addr.value.trim();
+  goBtn.disabled = q.length < 5;
+  if(debounceT) clearTimeout(debounceT);
+  if(q.length < 3){ hideSuggest(); return; }
+  showLoading();
+  var myReq = ++reqSeq;
+  debounceT = setTimeout(function(){
+    getSuggest(q).then(function(list){
+      if(myReq !== reqSeq) return;
+      renderSuggest(list);
+    });
+  }, 250);
+});
+addr.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); hideSuggest(); run(); } });
+
+function showLoading(){
+  suggestBox.innerHTML = '<div class="p-4 text-sm text-gray-500 flex items-center gap-3"><span class="w-4 h-4 spinner text-navy inline-block"></span>Searching addresses&hellip;</div>';
+  suggestBox.classList.remove('hidden');
+  suggestBox.classList.add('flex');
+}
+function renderSuggest(list){
+  if(!list.length){ 
+    suggestBox.innerHTML='<div class="p-4 text-sm text-gray-500">No matches. Keep typing, or tap the button to search your full address.</div>'; 
+    return; 
+  }
+  suggestBox.innerHTML = list.map(function(x){
+    return '<button type="button" class="w-full text-left px-4 py-3 hover:bg-blue-50 focus:bg-blue-50 focus:outline-none transition-colors" data-lon="'+x.lon+'" data-lat="'+x.lat+'" data-label="'+esc(x.line1+', '+x.line2)+'">' +
+      '<span class="block font-semibold text-navy text-[15px]">' + esc(x.line1) + '</span>' +
+      '<span class="block text-xs text-gray-500 mt-0.5">' + esc(x.line2) + '</span>' +
+      '</button>';
+  }).join('');
+  suggestBox.classList.remove('hidden');
+  suggestBox.classList.add('flex');
+  Array.prototype.forEach.call(suggestBox.querySelectorAll('button'), function(b){
+    b.addEventListener('click', function(){
+      picked = {lon:parseFloat(b.getAttribute('data-lon')), lat:parseFloat(b.getAttribute('data-lat')), label:b.getAttribute('data-label')};
+      addr.value = b.getAttribute('data-label'); hideSuggest(); goBtn.disabled=false; run();
+    });
+  });
+}
+function hideSuggest(){ suggestBox.classList.add('hidden'); suggestBox.classList.remove('flex'); suggestBox.innerHTML=''; }
+document.addEventListener('click', function(e){ if(!e.target.closest('.relative.z-30')) hideSuggest(); });
+
+/* ---------- STREAMING_CHUNK:Census Data Fetching ---------- */
+function censusJSONP(base, kv){
+  return new Promise(function(resolve,reject){
+    var cb = '__census_'+Date.now()+'_'+Math.floor(Math.random()*1e6);
+    var s = document.createElement('script'); var done=false;
+    window[cb] = function(data){ done=true; resolve(data); cleanup(); };
+    function cleanup(){ try{delete window[cb];}catch(e){window[cb]=undefined;} if(s.parentNode)s.parentNode.removeChild(s); }
+    s.onerror = function(){ if(!done){cleanup();reject(new Error('jsonp error'));} };
+    s.src = base+'?'+kv+'&'+CENSUS_PARAMS+'&callback='+cb;
+    document.body.appendChild(s);
+    setTimeout(function(){ if(!done){ cleanup(); reject(new Error('timeout')); } }, 9000);
+  });
+}
+function readGeos(geos){
+  var place=null, county=null;
+  if(geos){
+    var ip=geos['Incorporated Places']; if(ip&&ip[0]) place=ip[0].NAME;
+    var co=geos['Counties']; if(co&&co[0]) county=co[0].NAME;
+  }
+  return {place:place, county:county};
+}
+function jurisdictionFromCoords(lon,lat){
+  return censusJSONP(CENSUS_COORD,'x='+lon+'&y='+lat).then(function(data){
+    var r=data&&data.result?data.result:{}; return readGeos(r.geographies);
+  });
+}
+
+/* ---------- STREAMING_CHUNK:Main Execution and Rendering ---------- */
+function run(){
+  var res=document.getElementById('result');
+  hideSuggest();
+  var label = picked ? picked.label : addr.value.trim();
+  if(!label || label.length<5){ alert('Please enter your full street address.'); return; }
+  
+  res.classList.remove('hidden');
+  res.innerHTML='<div class="bg-white rounded-2xl shadow-sm p-6 text-center"><p class="font-bold text-navy flex items-center justify-center gap-3"><span class="w-5 h-5 spinner text-navy inline-block"></span>Finding your address and checking rules&hellip;</p></div>';
+  res.scrollIntoView({behavior:'smooth',block:'start'});
+
+  var coordP;
+  if(picked){ coordP = Promise.resolve({lon:picked.lon, lat:picked.lat}); }
+  else {
+    coordP = getSuggest(label).then(function(list){
+      if(!list.length) throw new Error('no geocode');
+      picked = {lon:list[0].lon, lat:list[0].lat, label:list[0].line1+', '+list[0].line2};
+      label = picked.label;
+      return {lon:picked.lon, lat:picked.lat};
+    });
+  }
+  coordP.then(function(c){ return jurisdictionFromCoords(c.lon, c.lat); })
+    .then(function(info){ render(info, label); })
+    .catch(function(){ showFallback(label); });
+}
+
+function prettyCity(name){ return name ? name.replace(/\s+(city|town|village|CDP)$/i,'') : name; }
+
+function createBanner(title, bgClass, label) {
+    return '<div class="rounded-2xl p-5 sm:p-6 text-white shadow-md ' + bgClass + '">' +
+           '<span class="block text-sm sm:text-base opacity-90 font-medium">Your address is</span>' +
+           '<span class="block text-2xl sm:text-3xl font-black text-gold mt-1 leading-tight">' + title + '</span>' +
+           '<span class="block text-sm font-semibold opacity-80 mt-3 pt-3 border-t border-white/20">' + esc(label) + '</span>' +
+           '</div>';
+}
+
+function render(info, label){
+  var res=document.getElementById('result');
+  var inDentonCounty = info.county && /denton county/i.test(info.county);
+  var html='', kind;
+  
+  if(info.place && /^denton city$/i.test(info.place)) kind='city';
+  else if(info.place) kind='other';
+  else kind='county';
+
+  if(kind==='city'){
+    html += createBanner('Inside the City of Denton', 'bg-navy pattern-bg', label);
+    html += '<div class="space-y-4 mt-6">' + CITY_RULES.join('') + '</div>';
+  } else if(kind==='county'){
+    html += createBanner('Unincorporated ' + (inDentonCounty?'Denton County':(info.county||'county')), 'bg-[#33507a]', label);
+    html += '<div class="space-y-4 mt-6">' + COUNTY_RULES.join('') + banBoxHTML() + '</div>';
+  } else {
+    var city=prettyCity(info.place);
+    html += createBanner('In the City of ' + esc(city), 'bg-red', label);
+    html += '<div class="bg-red-50 border-l-[6px] border-red rounded-xl p-5 mt-6">' +
+            '<p class="text-[10px] font-extrabold tracking-widest uppercase text-red mb-1">Heads up</p>' +
+            '<p class="text-gray-800 text-sm leading-relaxed">This tool details the City of Denton\'s code. <strong class="font-bold">' + esc(city) + '</strong> is a separate city'+(inDentonCounty?' in Denton County':'')+' and may adopt slightly different rules. The guidance below reflects the typical ordinances most cities share. Confirm specifics with your local fire marshal.</p>' +
+            '</div>';
+    html += '<div class="space-y-4 mt-4">' + CITY_RULES.join('') + '</div>';
+  }
+  
+  html+='<div class="text-center mt-10 mb-4"><button class="bg-gray-200 hover:bg-gray-300 text-navy font-bold py-3 px-8 rounded-full transition-colors text-sm" onclick="resetTool()">Check another address</button></div>';
+  res.innerHTML=html;
+  if(kind==='county'){ checkBurnBan(); }
+}
+
+function showFallback(label){
+  var res=document.getElementById('result');
+  res.innerHTML = createBanner('Jurisdiction Unavailable', 'bg-warn', label) +
+    '<div class="bg-white rounded-2xl shadow-sm p-6 mt-6 border border-gray-100">' +
+    '<p class="text-gray-600 text-sm leading-relaxed mb-0">We could not automatically confirm your jurisdiction. Look up your address on the <a class="text-navy font-bold underline" href="https://gis.cityofdenton.com/" target="_blank" rel="noopener">City of Denton GIS map</a> or call <a class="text-navy font-bold underline" href="tel:9403498840">(940) 349-8840</a>. In the meantime, here are both rule sets. When in doubt, follow the stricter city rules.</p></div>'+
+    '<h2 class="text-2xl font-black text-navy mt-10 mb-4 px-2 border-b-2 border-gray-200 pb-2">If inside the city limits</h2><div class="space-y-4">'+CITY_RULES.join('')+'</div>'+
+    '<h2 class="text-2xl font-black text-navy mt-12 mb-4 px-2 border-b-2 border-gray-200 pb-2">If in unincorporated county</h2><div class="space-y-4">'+COUNTY_RULES.join('')+banBoxHTML()+'</div>'+
+    '<div class="text-center mt-10 mb-4"><button class="bg-gray-200 hover:bg-gray-300 text-navy font-bold py-3 px-8 rounded-full transition-colors text-sm" onclick="resetTool()">Try another address</button></div>';
+  checkBurnBan();
+}
+
+function resetTool(){
+  picked=null; addr.value=''; goBtn.disabled=true;
+  var res=document.getElementById('result'); res.classList.add('hidden'); res.innerHTML='';
+  window.scrollTo({top:0,behavior:'smooth'}); 
+  setTimeout(function(){ addr.focus(); }, 100);
+}
+
+/* ---------- STREAMING_CHUNK:Burn Ban Status Logic ---------- */
+function banBoxHTML(){
+  return '<div id="banBox" class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm mt-6 relative overflow-hidden">' +
+    '<div class="absolute top-0 left-0 w-1.5 h-full bg-gray-200" id="banDeco"></div>' +
+    '<p class="text-[10px] font-extrabold tracking-[0.2em] uppercase text-gray-500 mb-2 pl-3">Live county burn ban</p>'+
+    '<p id="banStatus" class="text-lg font-bold text-navy flex items-center gap-2 pl-3"><span class="w-4 h-4 spinner text-gray-400 inline-block"></span>Checking status&hellip;</p>'+
+    '<p class="text-xs text-gray-500 mt-2 pl-3" id="banNote">Pulling the latest from Texas A&amp;M Forest Service.</p>'+
+    '<div class="mt-4 pl-3"><a class="inline-flex items-center justify-center bg-gray-100 hover:bg-gray-200 text-navy font-bold text-xs py-2.5 px-4 rounded-lg transition-colors" href="'+COUNTY_BURN_PAGE+'" target="_blank" rel="noopener">Official county page &rarr;</a></div></div>';
+}
+function setBan(colorHex, bgClass, text, note){
+  var s=document.getElementById('banStatus'), n=document.getElementById('banNote'), d=document.getElementById('banDeco');
+  if(!s) return;
+  s.innerHTML='<span class="w-3.5 h-3.5 rounded-full inline-block shrink-0 shadow-sm" style="background-color:'+colorHex+'"></span>'+text;
+  if(n) n.innerHTML=note;
+  if(d) d.className = 'absolute top-0 left-0 w-1.5 h-full ' + bgClass;
+}
+function checkBurnBan(){
+  if(!document.getElementById('banStatus')) return;
+  var done=false, timer=setTimeout(function(){ if(!done){done=true;fallbackBan();} },6000);
+  try{
+    fetch(TFS_BURNBAN_QUERY,{cache:'no-store'}).then(function(r){return r.json();}).then(function(data){
+      if(done)return; done=true; clearTimeout(timer);
+      var feats=(data&&data.features)?data.features:[];
+      var banned=feats.some(function(f){var a=f.attributes||{};return Object.keys(a).some(function(k){return String(a[k]).trim().toLowerCase()==='denton';});});
+      if(banned){ setBan('#bf2726', 'bg-stop', '<span class="text-stop">Burn ban IN EFFECT</span>','All outdoor burning is prohibited. Confirm details on the official page.'); }
+      else{ setBan('#16794a', 'bg-ok', '<span class="text-ok">No burn ban</span> in effect','Outdoor burning is allowed only under Texas burning rules. Conditions change fast, so re-check before you burn.'); }
+    }).catch(function(){ if(!done){done=true;clearTimeout(timer);fallbackBan();} });
+  }catch(e){ if(!done){done=true;clearTimeout(timer);fallbackBan();} }
+}
+function fallbackBan(){ setBan('#b45309', 'bg-warn', '<span class="text-warn">Live status unavailable</span>','The forest service feed did not respond. Tap the button below for the official status.'); }
+
+goBtn.addEventListener('click', run);
+
+/* ---------- STREAMING_CHUNK:QR Modal and Share Logic ---------- */
+var shareUrl = (location.protocol.indexOf('http')===0) ? location.href.split('#')[0] : DEFAULT_URL;
+var qrFab=document.getElementById('qrFab'), 
+    qrOverlay=document.getElementById('qrOverlay'), 
+    qrModal=document.getElementById('qrModal'),
+    qrBackdrop=document.getElementById('qrBackdrop');
+var qrBuilt=false;
+
+function buildQR(){
+  if(qrBuilt) return;
+  var box=document.getElementById('qrCanvas');
+  try{
+    if(typeof QRCode==='undefined') throw new Error('lib');
+    new QRCode(box,{text:shareUrl,width:192,height:192,colorDark:'#152a40',colorLight:'#f9fafb',correctLevel:QRCode.CorrectLevel.M}); // #f9fafb matches bg-gray-50
+    qrBuilt=true;
+  }catch(e){
+    box.innerHTML='<img alt="QR code" width="192" height="192" src="https://api.qrserver.com/v1/create-qr-code/?size=192x192&color=152a40&bgcolor=f9fafb&data='+encodeURIComponent(shareUrl)+'" class="mix-blend-multiply" />';
+    qrBuilt=true;
+  }
+}
+
+function openModal() {
+    buildQR();
+    qrOverlay.classList.remove('hidden');
+    qrOverlay.classList.add('flex');
+    
+    // Small delay to allow display:flex to apply before transitioning opacity/scale
+    setTimeout(function(){
+        qrBackdrop.classList.remove('opacity-0');
+        qrBackdrop.classList.add('opacity-100');
+        
+        qrModal.classList.remove('scale-95', 'opacity-0');
+        qrModal.classList.add('scale-100', 'opacity-100');
+    }, 10);
+}
+
+function closeModal() {
+    qrBackdrop.classList.remove('opacity-100');
+    qrBackdrop.classList.add('opacity-0');
+    
+    qrModal.classList.remove('scale-100', 'opacity-100');
+    qrModal.classList.add('scale-95', 'opacity-0');
+    
+    setTimeout(function(){
+        qrOverlay.classList.add('hidden');
+        qrOverlay.classList.remove('flex');
+    }, 300);
+}
+
+qrFab.addEventListener('click', openModal);
+document.getElementById('qrClose').addEventListener('click', closeModal);
+qrBackdrop.addEventListener('click', closeModal);
+
+</script>
+</body>
+</html>
