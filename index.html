@@ -6,150 +6,189 @@
 <title>Denton Fire Code Lookup | Denton Fire Department</title>
 <meta name="description" content="Enter your address and the Denton Fire Department tells you the open burning, grill, and fireworks rules where you live, with a live county burn ban check." />
 <meta name="theme-color" content="#152a40" />
-
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        fontFamily: {
-          sans: ['Inter', 'sans-serif'],
-        },
-        colors: {
-          navy: '#152a40',
-          red: '#bf2726',
-          gold: '#f9c031',
-          ok: '#16794a',
-          warn: '#b45309',
-          stop: '#bf2726'
-        },
-        boxShadow: {
-          'fab': '0 8px 30px rgba(0, 0, 0, 0.15)',
-          'fab-hover': '0 10px 40px rgba(249, 192, 49, 0.4)',
-        }
-      }
-    }
-  }
-</script>
 <style>
-    /* Custom styles for elements difficult to handle purely with utility classes */
-    body { background-color: #f3f4f6; -webkit-font-smoothing: antialiased; }
-    .pattern-bg {
-        background-color: #152a40;
-        background-image: url('https://www.transparenttextures.com/patterns/cubes.png');
-    }
-    /* Hide scrollbar for suggestions but keep functionality */
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    
-    /* Loader animation */
-    .spinner {
-        border: 2px solid rgba(203, 213, 225, 0.5);
-        border-top-color: currentColor;
-        border-radius: 50%;
-        animation: spin 0.8s linear infinite;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
+  :root{
+    --navy:#152a40; --navy-2:#1d3a58; --red:#bf2726; --red-d:#a51f1f; --gold:#f9c031; --gold-d:#d4a020;
+    --bg:#f3f4f6; --ink:#374151; --ink-2:#4b5563; --line:#e8eaed; --muted:#6b7280; --faint:#9ca3af;
+    --ok:#16794a; --okbg:#e8f5ee; --warn:#b45309; --warnbg:#fbf1e0; --stop:#bf2726; --stopbg:#fbe9e9;
+    --shadow:0 4px 20px rgba(21,42,64,.06); --shadow-lg:0 12px 30px rgba(21,42,64,.12);
+    --r:18px; --r-sm:12px;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;min-height:100vh;}
+  .pattern{background-color:var(--navy);background-image:url('https://www.transparenttextures.com/patterns/cubes.png');}
+  header{color:#fff;text-align:center;padding:44px 20px 46px;}
+  header .eyebrow{font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin:0 0 10px;}
+  header h1{margin:0 0 8px;font-size:30px;font-weight:900;line-height:1.1;letter-spacing:-.5px;}
+  header .sub{margin:0 auto;color:#c4d2e0;font-size:15px;max-width:30rem;}
+  header .pill{display:inline-block;margin-top:18px;background:var(--gold);color:var(--navy);font-weight:800;font-size:12px;padding:8px 16px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.15);}
+  main{flex:1 0 auto;width:100%;max-width:720px;margin:0 auto;padding:0 16px calc(110px + env(safe-area-inset-bottom));}
+  .card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:24px;}
+  .search-card{margin-top:-26px;position:relative;z-index:10;padding:26px 24px;}
+  h2{font-size:20px;font-weight:900;color:var(--navy);margin:0 0 6px;letter-spacing:-.3px;}
+  .hint{font-size:13px;color:var(--muted);margin:8px 0 0;line-height:1.55;}
+  label{display:block;font-weight:700;color:var(--navy);font-size:14px;margin:16px 0 8px;}
+  .addr-field{position:relative;z-index:20;}
+  .input-wrap{position:relative;}
+  .input-wrap svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--faint);pointer-events:none;}
+  input[type=text]{width:100%;padding:15px 16px 15px 44px;font-size:16px;border:2px solid var(--line);border-radius:var(--r-sm);color:var(--navy);font-weight:600;background:#fff;transition:border-color .15s,box-shadow .15s;}
+  input[type=text]::placeholder{font-weight:400;color:var(--faint);}
+  input[type=text]:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 4px rgba(29,58,88,.10);}
+  .suggest{position:absolute;left:0;right:0;top:calc(100% + 8px);background:#fff;border:1px solid var(--line);border-radius:var(--r-sm);box-shadow:var(--shadow-lg);overflow:hidden;display:none;max-height:300px;overflow-y:auto;}
+  .suggest button{display:block;width:100%;text-align:left;background:#fff;border:none;border-bottom:1px solid #f1f3f5;padding:13px 15px;cursor:pointer;line-height:1.35;}
+  .suggest button:last-child{border-bottom:none;}
+  .suggest button:hover,.suggest button.active{background:#eef4fb;outline:none;}
+  .suggest .s1{display:block;font-weight:700;color:var(--navy);font-size:15px;}
+  .suggest .s2{display:block;font-size:12.5px;color:var(--muted);margin-top:1px;}
+  .suggest .s-load{padding:14px 15px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px;}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;border:none;cursor:pointer;background:var(--red);color:#fff;font-weight:800;font-size:16px;padding:15px 24px;border-radius:var(--r-sm);width:100%;margin-top:16px;letter-spacing:.2px;transition:background .15s,transform .1s;}
+  .btn:hover{background:var(--red-d);}
+  .btn:active{transform:scale(.99);}
+  .btn:disabled{background:#d7dadf;color:#9aa1ac;cursor:not-allowed;}
+  .btn-ghost{background:#eef1f5;color:var(--navy);width:auto;padding:13px 30px;border-radius:999px;margin:0 auto;}
+  .btn-ghost:hover{background:#e2e6ec;}
+  .link{color:var(--navy);font-weight:700;}
+  #result{display:none;margin-top:22px;}
+  #result>*+*{margin-top:16px;}
+  .banner{border-radius:var(--r);padding:20px 22px;color:#fff;box-shadow:var(--shadow);}
+  .banner.city{}.banner.county{background:var(--navy-2);}.banner.other{background:var(--red);}.banner.warn{background:var(--warn);}
+  .banner .lead{display:block;font-size:14px;font-weight:500;opacity:.9;}
+  .banner .big{display:block;font-size:26px;font-weight:900;color:var(--gold);margin-top:2px;line-height:1.12;letter-spacing:-.4px;}
+  .banner.other .big,.banner.warn .big{color:#fff;}
+  .banner .addr{display:block;font-size:12.5px;font-weight:600;opacity:.85;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.2);}
+  .rule{background:#fff;border:1px solid var(--line);border-left-width:6px;border-radius:var(--r);padding:20px;box-shadow:var(--shadow);transition:box-shadow .15s,transform .15s;}
+  .rule:hover{box-shadow:var(--shadow-lg);}
+  .rule.stop{border-left-color:var(--stop);}.rule.warn{border-left-color:var(--warn);}.rule.ok{border-left-color:var(--ok);}
+  .rule .eyebrow{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;margin:0 0 6px;}
+  .rule.stop .eyebrow{color:var(--stop);}.rule.warn .eyebrow{color:var(--warn);}.rule.ok .eyebrow{color:var(--ok);}
+  .badge{display:inline-block;font-size:11px;font-weight:800;padding:5px 11px;border-radius:999px;margin-bottom:10px;}
+  .badge.stop{background:var(--stopbg);color:var(--stop);}.badge.warn{background:var(--warnbg);color:var(--warn);}.badge.ok{background:var(--okbg);color:var(--ok);}
+  .rule h3{margin:0 0 8px;font-size:18px;color:var(--navy);font-weight:800;line-height:1.25;letter-spacing:-.2px;}
+  .rule .body{color:var(--ink-2);font-size:14.5px;}
+  .rule .body p{margin:0 0 10px;}.rule .body p:last-child{margin-bottom:0;}
+  .rule .body strong{color:var(--navy);}
+  .cite{font-size:11.5px;color:var(--faint);border-top:1px dashed var(--line);padding-top:10px;margin-top:12px;line-height:1.5;}
+  .cite strong{color:var(--muted);}
+  .section-h{font-size:16px;font-weight:900;color:var(--navy);margin:6px 2px 0;padding-bottom:8px;border-bottom:2px solid var(--line);}
+  #banBox{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+  #banBox .deco{position:absolute;left:0;top:0;width:6px;height:100%;background:#cbd2da;transition:background .3s;}
+  #banBox .eyebrow{font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin:0 0 6px;padding-left:8px;}
+  #banStatus{font-weight:800;font-size:17px;margin:0 0 4px;padding-left:8px;display:flex;align-items:center;gap:9px;}
+  #banNote{font-size:12.5px;color:var(--muted);margin:0 0 0 8px;padding-left:0;}
+  #banBox .act{padding-left:8px;margin-top:12px;}
+  .btn-sm{display:inline-block;background:#eef1f5;color:var(--navy)!important;text-decoration:none;font-weight:800;font-size:13px;padding:10px 16px;border-radius:8px;}
+  .btn-sm:hover{background:#e2e6ec;}
+  .dot{width:13px;height:13px;border-radius:50%;flex:none;box-shadow:0 1px 3px rgba(0,0,0,.15);}
+  .spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(148,163,184,.45);border-top-color:currentColor;border-radius:50%;animation:sp .7s linear infinite;flex:none;}
+  @keyframes sp{to{transform:rotate(360deg);}}
+  .disclaimer{font-size:12px;color:var(--muted);margin-top:26px;text-align:center;line-height:1.55;max-width:38rem;margin-left:auto;margin-right:auto;}
+  footer{flex-shrink:0;color:#c4d2e0;text-align:center;padding:34px 24px calc(30px + env(safe-area-inset-bottom));border-top:6px solid var(--gold);}
+  footer .tag{color:var(--red);font-weight:900;letter-spacing:2.5px;text-transform:uppercase;font-size:13px;margin:0 0 12px;}
+  footer a{color:#c4d2e0;}
+  footer a:hover{color:#fff;}
+  /* FAB */
+  #qrFab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:50;width:62px;height:62px;border-radius:50%;border:2px solid var(--gold-d);background:var(--gold);cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;transition:transform .15s,box-shadow .15s,background .15s;}
+  #qrFab:hover{transform:scale(1.08);box-shadow:0 12px 30px rgba(249,192,49,.45);background:var(--gold-d);}
+  #qrFab:active{transform:scale(.95);}
+  #qrFab svg{width:32px;height:32px;color:var(--navy);}
+  #qrOverlay{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:24px;}
+  #qrBackdrop{position:absolute;inset:0;background:rgba(21,42,64,.78);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);opacity:0;transition:opacity .25s;}
+  #qrModal{position:relative;background:#fff;border-radius:16px;max-width:360px;width:100%;overflow:hidden;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.4);transform:scale(.94);opacity:0;transition:transform .22s cubic-bezier(.2,.8,.3,1),opacity .22s;}
+  #qrOverlay.open #qrBackdrop{opacity:1;}
+  #qrOverlay.open #qrModal{transform:scale(1);opacity:1;}
+  #qrModal .pad{padding:26px 24px 20px;}
+  #qrModal .chip{margin:0 auto 14px;width:48px;height:48px;border-radius:50%;background:rgba(21,42,64,.09);display:flex;align-items:center;justify-content:center;}
+  #qrModal .chip svg{width:24px;height:24px;color:var(--navy);}
+  #qrModal h3{margin:0 0 4px;font-size:19px;color:var(--navy);font-weight:900;}
+  #qrModal p{margin:0 0 16px;font-size:13px;color:var(--muted);}
+  #qrCanvas{display:inline-flex;align-items:center;justify-content:center;padding:12px;background:#f7f8fa;border:1px solid var(--line);border-radius:12px;min-width:200px;min-height:200px;}
+  #qrCanvas img,#qrCanvas canvas{display:block;}
+  #qrUrl{font-size:11.5px;color:var(--navy);word-break:break-all;margin:12px 0 0;font-weight:600;}
+  #qrModal .foot{background:#f7f8fa;border-top:1px solid var(--line);padding:14px 20px;display:flex;gap:10px;}
+  #qrModal .foot button{flex:1;border:none;cursor:pointer;font-weight:800;font-size:14px;padding:11px;border-radius:9px;}
+  #qrCopy{background:var(--navy);color:#fff;}
+  #qrClose{background:#fff;color:var(--navy);border:1px solid var(--line)!important;}
+  @media(max-width:480px){header h1{font-size:25px;}}
+  @media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important;}}
 </style>
 </head>
-<body class="text-gray-800 antialiased flex flex-col min-h-screen">
-
-<header class="pattern-bg text-white text-center pt-10 pb-8 px-5 shadow-inner">
-  <p class="text-[11px] font-bold tracking-[0.2em] uppercase text-gold mb-2">Denton Fire Department &bull; Community Risk Reduction</p>
-  <h1 class="text-3xl md:text-4xl font-black leading-tight mb-2">Denton Fire Code Lookup</h1>
-  <p class="text-blue-100 text-sm md:text-base max-w-xl mx-auto mb-5">Type your address. We will tell you the rules where you live.</p>
-  <span class="inline-block bg-gold text-navy font-extrabold text-xs px-4 py-2 rounded-lg shadow-sm">Know before you light</span>
+<body>
+<header class="pattern">
+  <p class="eyebrow">Denton Fire Department &bull; Community Risk Reduction</p>
+  <h1>Denton Fire Code Lookup</h1>
+  <p class="sub">Type your address. We will tell you the rules where you live.</p>
+  <span class="pill">Know before you light</span>
 </header>
 
-<main class="flex-grow w-full max-w-3xl mx-auto px-4 sm:px-6 pb-24 pt-6 relative z-10 -mt-4">
-  
-  <div class="bg-white rounded-2xl shadow-[0_4px_20px_rgba(0,0,0,0.05)] p-5 sm:p-7 mb-6 relative">
-    <h2 class="text-xl font-black text-navy mb-1">Find your address</h2>
-    <p class="text-sm text-gray-500 mb-5 leading-relaxed">Open burning, grill, and fireworks rules change depending on whether you are inside the city limits or in the county. Enter your address and we will figure that out for you.</p>
-    
-    <label for="addr" class="block font-bold text-navy text-sm mb-2">Street address</label>
-    <div class="relative z-30">
-      <div class="relative">
-        <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-        <input type="text" id="addr" autocomplete="off" placeholder="Start typing, e.g. 215 E McKinney St" aria-label="Street address" 
-            class="w-full pl-11 pr-4 py-3.5 text-base border-2 border-gray-200 rounded-xl text-navy font-semibold focus:outline-none focus:border-navy focus:ring-4 focus:ring-blue-50 transition-all placeholder:font-normal placeholder:text-gray-400" />
+<main>
+  <div class="card search-card">
+    <h2>Find your address</h2>
+    <p class="hint">Open burning, grill, and fireworks rules change depending on whether you are inside the city limits or in the county. Enter your address and we will figure that out for you.</p>
+    <label for="addr">Street address</label>
+    <div class="addr-field">
+      <div class="input-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input type="text" id="addr" autocomplete="off" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="suggest" placeholder="Start typing, e.g. 215 E McKinney St" aria-label="Street address" />
       </div>
-      
-      <!-- Suggestions Dropdown -->
-      <div id="suggest" class="absolute left-0 right-0 top-[calc(100%+8px)] bg-white border border-gray-100 rounded-xl shadow-xl overflow-hidden hidden max-h-72 overflow-y-auto no-scrollbar flex-col divide-y divide-gray-50"></div>
+      <div class="suggest" id="suggest" role="listbox"></div>
     </div>
-    
-    <button id="goBtn" disabled class="w-full mt-4 bg-red hover:bg-[#a51f1f] disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed text-white font-extrabold text-base py-3.5 px-6 rounded-xl transition-colors duration-200 flex justify-center items-center gap-2">
-        Show my fire rules
-    </button>
-    <p class="text-xs text-gray-400 mt-3 text-center" id="typeHint">Pick your address from the list, or type it in full and tap the button.</p>
+    <button class="btn" id="goBtn" disabled>Show my fire rules</button>
+    <p class="hint" id="typeHint" style="text-align:center">Pick your address from the list, or type it in full and tap the button.</p>
   </div>
 
-  <div id="result" class="space-y-4 hidden"></div>
+  <div id="result"></div>
 
-  <div class="mt-8 pt-8 border-t border-gray-200">
-    <p class="text-xs text-gray-500 text-center leading-relaxed max-w-2xl mx-auto">
-      This tool is a plain-language guide for residents, not legal advice or an official code interpretation.
-      Jurisdiction is detected using U.S. Census boundaries and may be approximate near city limits.
-      Codes are summarized from the City of Denton adopted 2021 International Fire Code (Ord. 22-663) and Texas outdoor burning rules.
-      Confirm current requirements with the Denton Fire Marshal's Office before you burn, build, or grill near a structure.
-    </p>
-  </div>
+  <p class="disclaimer">
+    This tool is a plain-language guide for residents, not legal advice or an official code interpretation.
+    Jurisdiction is detected using U.S. Census boundaries and may be approximate near city limits.
+    Codes are summarized from the City of Denton adopted 2021 International Fire Code (Ord. 22-663) and Texas outdoor burning rules.
+    Confirm current requirements with the Denton Fire Marshal's Office before you burn, build, or grill near a structure.
+  </p>
 </main>
 
-<footer class="bg-navy text-blue-100 text-center pt-10 pb-[calc(2rem+env(safe-area-inset-bottom))] px-6 border-t-[6px] border-gold mt-auto">
-  <p class="text-red font-black tracking-[0.2em] uppercase text-xs mb-3">Excellence Through Preparedness</p>
-  <p class="text-gold font-bold tracking-widest uppercase text-sm mb-1">Denton Fire Department</p>
-  <p class="text-sm mb-2 opacity-80">Community Risk Reduction</p>
-  <p class="text-sm font-medium">
-    <a href="tel:9403498840" class="hover:text-white transition-colors">(940) 349-8840</a> &bull; 
-    <a href="https://dentonfire.com" target="_blank" rel="noopener" class="hover:text-white transition-colors underline decoration-blue-400/30 underline-offset-4">dentonfire.com</a>
-  </p>
+<footer class="pattern">
+  <p class="tag">Excellence Through Preparedness</p>
+  <p style="margin:0 0 4px;color:var(--gold);font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:13px;">Denton Fire Department</p>
+  <p style="margin:0 0 4px;font-size:13px;opacity:.85;">Community Risk Reduction</p>
+  <p style="margin:0;font-size:13px;"><a href="tel:9403498840">(940) 349-8840</a> &bull; <a href="https://dentonfire.com" target="_blank" rel="noopener">dentonfire.com</a></p>
 </footer>
 
 <!-- QR share FAB -->
-<div class="fixed bottom-6 right-6 md:bottom-6 md:right-6 z-50 pb-[env(safe-area-inset-bottom)] pr-[env(safe-area-inset-right)]">
-    <button id="qrFab" aria-label="Scan for Mobile Access" title="Scan for Mobile Access" class="group bg-gold text-navy w-14 h-14 md:w-16 md:h-16 rounded-full flex items-center justify-center shadow-[0_20px_25px_-5px_rgba(0,0,0,0.3)] border-2 border-[#d4a020] cursor-pointer transition-all duration-200 hover:bg-[#d4a020] hover:scale-110 backdrop-blur-sm">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-7 h-7 md:w-8 md:h-8 text-navy transition-colors duration-200">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75Z" />
-        </svg>
-    </button>
-</div>
-
-<!-- Restyled QR Modal -->
-<div id="qrOverlay" role="dialog" aria-modal="true" aria-label="Scan for Mobile Access" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
-    <!-- Backdrop -->
-    <div id="qrBackdrop" class="absolute inset-0 bg-[#152a40]/80 backdrop-blur-[4px] transition-opacity duration-300 opacity-0"></div>
-    
-    <!-- Panel -->
-    <div id="qrModal" class="relative bg-white rounded-xl shadow-[0_20px_25px_-5px_rgba(0,0,0,0.1),0_8px_10px_-6px_rgba(0,0,0,0.1)] w-full max-w-[384px] overflow-hidden text-center transform scale-95 opacity-0 transition-all duration-200 z-50">
-        <div class="p-6">
-            <div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#152a40]/10">
-                <svg fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-6 w-6 text-navy">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75ZM6.75 16.5h.75v.75h-.75v-.75ZM16.5 6.75h.75v.75h-.75v-.75ZM13.5 13.5h.75v.75h-.75v-.75ZM13.5 19.5h.75v.75h-.75v-.75ZM19.5 13.5h.75v.75h-.75v-.75ZM19.5 19.5h.75v.75h-.75v-.75ZM16.5 16.5h.75v.75h-.75v-.75Z" />
-                </svg>
-            </div>
-            <h3 class="text-base font-semibold text-gray-900 mb-2">Scan for Mobile Access</h3>
-            <p class="text-sm text-gray-500 mb-4">Scan this code to open this resource on your mobile device.</p>
-            
-            <div class="flex justify-center p-2 border border-gray-100 rounded-lg bg-gray-50 mb-0">
-                <div id="qrCanvas" class="w-[192px] h-[192px] mix-blend-multiply flex items-center justify-center"></div>
-            </div>
-        </div>
-        <div class="bg-gray-50 px-6 py-3 flex justify-end">
-            <button id="qrClose" type="button" class="w-full sm:w-auto inline-flex justify-center rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50 transition-colors">Close</button>
-        </div>
+<button id="qrFab" aria-label="Scan for mobile access">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375v-4.5Z"/>
+    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75h.75v.75h-.75zM6.75 16.5h.75v.75h-.75zM16.5 6.75h.75v.75h-.75zM13.5 13.5h.75v.75h-.75zM13.5 19.5h.75v.75h-.75zM19.5 13.5h.75v.75h-.75zM19.5 19.5h.75v.75h-.75zM16.5 16.5h.75v.75h-.75z"/>
+  </svg>
+</button>
+<div id="qrOverlay" role="dialog" aria-modal="true" aria-label="Scan for mobile access">
+  <div id="qrBackdrop"></div>
+  <div id="qrModal">
+    <div class="pad">
+      <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 13.5 9.375z"/></svg></div>
+      <h3>Scan for Mobile Access</h3>
+      <p>Point a phone camera at the code to open this tool on your device.</p>
+      <div id="qrCanvas"></div>
+      <p id="qrUrl"></p>
     </div>
+    <div class="foot">
+      <button id="qrCopy">Copy link</button>
+      <button id="qrClose">Close</button>
+    </div>
+  </div>
 </div>
 
 <script>
 /* ---------- Config ---------- */
 var DEFAULT_URL = "https://dentonfire.github.io/fire-code-lookup/";
 var DENTON = {lat:33.2148, lon:-97.1331};
+// Bounding box around Denton County (+ small margin) to keep suggestions local.
+var BBOX = {minLon:-97.70, minLat:32.95, maxLon:-96.80, maxLat:33.50};
+function inBox(lat,lon){ return lat>=BBOX.minLat && lat<=BBOX.maxLat && lon>=BBOX.minLon && lon<=BBOX.maxLon; }
 var PHOTON = "https://photon.komoot.io/api/";
 var NOMINATIM = "https://nominatim.openstreetmap.org/search";
 var CENSUS_COORD = "https://geocoding.geo.census.gov/geocoder/geographies/coordinates";
@@ -157,332 +196,221 @@ var CENSUS_PARAMS = "benchmark=Public_AR_Current&vintage=Current_Current&layers=
 var COUNTY_BURN_PAGE = "https://www.dentoncounty.gov/238/Outdoor-Burning";
 var TFS_BURNBAN_QUERY = "https://tfsgis.tfs.tamu.edu/arcgis/rest/services/BurnBan/BurnBan/MapServer/0/query?where=1%3D1&outFields=*&returnGeometry=false&f=json";
 
-/* ---------- Rule content generated with Tailwind classes ---------- */
+/* ---------- Rule content ---------- */
 function ruleCard(level, eyebrow, title, badge, bodyHTML, citation){
-  var colors = {
-    stop: { border: 'border-stop', bg: 'bg-red-50 text-stop', text: 'text-stop', badgeBg: 'bg-red-100 text-stop' },
-    warn: { border: 'border-warn', bg: 'bg-orange-50 text-warn', text: 'text-warn', badgeBg: 'bg-orange-100 text-warn' },
-    ok: { border: 'border-ok', bg: 'bg-green-50 text-ok', text: 'text-ok', badgeBg: 'bg-green-100 text-ok' }
-  }[level];
-
-  return '<div class="bg-white rounded-2xl shadow-sm border border-gray-100 border-l-[6px] '+colors.border+' p-5 sm:p-6 transition-all hover:shadow-md">' +
-    '<p class="text-[10px] font-extrabold tracking-[0.2em] uppercase mb-1.5 '+colors.text+'">' + eyebrow + '</p>' +
-    '<span class="inline-block px-3 py-1 rounded-full text-xs font-black mb-3 '+colors.badgeBg+'">' + badge + '</span>' +
-    '<h3 class="text-lg sm:text-xl font-black text-navy mb-3 leading-tight">' + title + '</h3>' +
-    '<div class="text-gray-600 text-sm sm:text-[15px] space-y-3 leading-relaxed">' + bodyHTML + '</div>' +
-    '<p class="text-[11.5px] text-gray-400 border-t border-dashed border-gray-200 pt-3 mt-4 leading-relaxed">' + citation + '</p>' +
-    '</div>';
+  return '<div class="rule '+level+'"><p class="eyebrow">'+eyebrow+'</p>'+
+    '<span class="badge '+level+'">'+badge+'</span><h3>'+title+'</h3>'+
+    '<div class="body">'+bodyHTML+'</div><p class="cite">'+citation+'</p></div>';
 }
-
 var CITY_RULES = [
   ruleCard('stop','Open burning','Outdoor burning is not allowed','Prohibited in the city',
     '<p>You may not burn brush, leaves, trash, yard waste, or debris anywhere inside the city limits, and recreational fires and bonfires are prohibited. The code requires 300 feet of clearance from any structure, which no city lot can meet, so the answer inside the city is always no.</p>'+
-    '<p><strong class="text-gray-800">Instead:</strong> bag yard waste for collection or haul it to the drop-off. Cooking on a grill is treated separately (below).</p>',
-    '<strong class="text-gray-600">2021 IFC &sect;307.4, &sect;307.4.1, &sect;307.4.2</strong> as adopted by the City of Denton (Ord. 22-663).'),
-  ruleCard('warn','Grills &amp; open-flame cooking','Keep the grill 10 feet out','10 ft &bull; not on balconies',
+    '<p><strong>Instead:</strong> bag yard waste for collection or haul it to the drop-off. Cooking on a grill is treated separately (below).</p>',
+    '<strong>2021 IFC &sect;307.4, &sect;307.4.1, &sect;307.4.2</strong> as adopted by the City of Denton (Ord. 22-663).'),
+  ruleCard('warn','Grills &amp; open-flame cooking','Keep the grill 10 feet out','10 ft &bull; not on combustible balconies',
     '<p>Charcoal and open-flame cooking devices may not be used on combustible balconies or within 10 feet of combustible construction. That is the rule for apartments, condos, and townhomes with three or more units.</p>'+
-    '<p><strong class="text-gray-800">Houses and duplexes are exempt from the code requirement</strong>, and small tabletop propane devices and fully sprinklered buildings have limited exceptions. But the fire does not read the code: grills against fences and under overhangs are a leading cause of home fires. DFD recommends 10 feet of clearance for every home, off decks, patios, and out from under eaves.</p>',
-    '<strong class="text-gray-600">2021 IFC &sect;308.1.4.</strong> Exceptions: one- and two-family dwellings; sprinklered buildings; LP-gas containers 2.5 lb water capacity or less.'),
+    '<p><strong>Houses and duplexes are exempt from the code requirement</strong>, and small tabletop propane devices and fully sprinklered buildings have limited exceptions. But the fire does not read the code: grills against fences and under overhangs are a leading cause of home fires. DFD recommends 10 feet of clearance for every home, off decks, patios, and out from under eaves.</p>',
+    '<strong>2021 IFC &sect;308.1.4.</strong> Exceptions: one- and two-family dwellings; sprinklered buildings; LP-gas containers 2.5 lb water capacity or less.'),
   ruleCard('stop','Fireworks','Fireworks are prohibited','Illegal in the city',
     '<p>Possession, sale, storage, and use of fireworks are all prohibited within the city limits, including the days around July 4th and New Year&rsquo;s. Enjoy a permitted public display instead.</p>',
-    '<strong class="text-gray-600">2021 IFC &sect;5601.1.3</strong> as adopted by the City of Denton.')
+    '<strong>2021 IFC &sect;5601.1.3</strong> as adopted by the City of Denton.')
 ];
-
 var COUNTY_RULES = [
   ruleCard('warn','Open burning','Allowed only when there is no ban','Conditional',
-    '<p>In unincorporated Denton County you may burn outdoors <strong class="text-gray-800">only when no burn ban is in effect</strong> and only under Texas outdoor-burning rules: daylight hours, constant attendance until fully out, no household trash or heavy smoke, safe distance from structures and roads, and mindful of wind and dry conditions. During a burn ban, all outdoor burning is prohibited.</p><p>Check the live status below before you light anything.</p>',
-    '<strong class="text-gray-600">Texas outdoor burning rules (30 TAC &sect;111.209)</strong> and current Denton County Commissioners Court burn ban orders.'),
+    '<p>In unincorporated Denton County you may burn outdoors <strong>only when no burn ban is in effect</strong> and only under Texas outdoor-burning rules: daylight hours, constant attendance until fully out, no household trash or heavy smoke, safe distance from structures and roads, and mindful of wind and dry conditions. During a burn ban, all outdoor burning is prohibited.</p><p>Check the live status below before you light anything.</p>',
+    '<strong>Texas outdoor burning rules (30 TAC &sect;111.209)</strong> and current Denton County Commissioners Court burn ban orders.'),
   ruleCard('ok','Grills &amp; open-flame cooking','Grill with common-sense clearance','Fewer restrictions',
     '<p>The city&rsquo;s 10-foot balcony rule does not apply the same way outside the city, but the fire risk is identical. Keep any grill at least 10 feet from the house, fences, and dry vegetation, off wood decks and covered patios, and never leave it unattended. Dry rural grass spreads a spilled ember fast.</p>',
     'Best-practice guidance; no city open-flame ordinance applies in unincorporated areas.'),
   ruleCard('warn','Fireworks','Often legal, but restricted in dry weather','Check county orders',
     '<p>Fireworks are generally legal in unincorporated Denton County, outside any city limits and city ETJ. But the Commissioners Court can restrict certain aerial and &ldquo;restricted&rdquo; fireworks during dry conditions, and a burn ban further limits use. Confirm current county orders before buying or lighting.</p>',
-    'Texas Occupations Code Ch. 2154 and Denton County fireworks orders. See <a href="https://www.dentoncounty.gov/229/Fireworks" class="text-navy font-bold underline" target="_blank" rel="noopener">Denton County Fireworks</a>.')
+    'Texas Occupations Code Ch. 2154 and Denton County fireworks orders. See <a href="https://www.dentoncounty.gov/229/Fireworks" class="link" target="_blank" rel="noopener">Denton County Fireworks</a>.')
 ];
 
-/* ---------- STREAMING_CHUNK:Geocoding and Input Handling ---------- */
-var addr = document.getElementById('addr');
-var suggestBox = document.getElementById('suggest');
-var goBtn = document.getElementById('goBtn');
-var picked = null;
-var debounceT = null, reqSeq = 0;
-
-function esc(s){ return String(s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+/* ---------- Autocomplete ---------- */
+var addr=document.getElementById('addr'), suggestBox=document.getElementById('suggest'), goBtn=document.getElementById('goBtn');
+var picked=null, debounceT=null, reqSeq=0, activeIdx=-1, curList=[];
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
 
 function photonSuggest(q){
-  var url = PHOTON+'?limit=6&lang=en&lat='+DENTON.lat+'&lon='+DENTON.lon+'&q='+encodeURIComponent(q);
-  return fetch(url).then(function(r){return r.json();}).then(function(d){
-    return (d.features||[]).map(function(f){
-      var p=f.properties||{}, c=f.geometry.coordinates;
-      return {lon:c[0], lat:c[1],
-        line1:[p.housenumber,p.street].filter(Boolean).join(' ')||p.name||'',
-        line2:[p.city||p.county,p.state,p.postcode].filter(Boolean).join(', '),
-        us:(!p.countrycode||p.countrycode==='US')};
-    }).filter(function(x){return x.us && x.line1;});
-  });
+  var bbox='&bbox='+BBOX.minLon+','+BBOX.minLat+','+BBOX.maxLon+','+BBOX.maxLat;
+  return fetch(PHOTON+'?limit=10&lang=en&lat='+DENTON.lat+'&lon='+DENTON.lon+bbox+'&q='+encodeURIComponent(q))
+    .then(function(r){return r.json();}).then(function(d){
+      return (d.features||[]).map(function(f){var p=f.properties||{},c=f.geometry.coordinates;
+        return {lon:c[0],lat:c[1],line1:[p.housenumber,p.street].filter(Boolean).join(' ')||p.name||'',
+          line2:[p.city||p.county,p.state,p.postcode].filter(Boolean).join(', '),us:(!p.countrycode||p.countrycode==='US')};
+      }).filter(function(x){return x.us && x.line1 && inBox(x.lat,x.lon);}).slice(0,6);
+    });
 }
-
 function nominatimSuggest(q){
-  var url = NOMINATIM+'?format=jsonv2&addressdetails=1&countrycodes=us&limit=6'+
-    '&viewbox=-97.55,33.45,-96.75,32.95&bounded=0&q='+encodeURIComponent(q);
-  return fetch(url,{headers:{'Accept':'application/json'}}).then(function(r){return r.json();}).then(function(arr){
-    return (arr||[]).map(function(o){
-      var a=o.address||{};
-      return {lon:parseFloat(o.lon), lat:parseFloat(o.lat),
-        line1:[a.house_number,a.road].filter(Boolean).join(' ')||o.name||(o.display_name||'').split(',')[0],
-        line2:[(a.city||a.town||a.village||a.hamlet||a.county),a.state,a.postcode].filter(Boolean).join(', ')};
-    }).filter(function(x){return x.line1;});
-  });
+  // viewbox order is left,top,right,bottom = minLon,maxLat,maxLon,minLat; bounded=1 restricts to it.
+  var vb='&viewbox='+BBOX.minLon+','+BBOX.maxLat+','+BBOX.maxLon+','+BBOX.minLat+'&bounded=1';
+  return fetch(NOMINATIM+'?format=jsonv2&addressdetails=1&countrycodes=us&limit=10'+vb+'&q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}})
+    .then(function(r){return r.json();}).then(function(arr){
+      return (arr||[]).map(function(o){var a=o.address||{};
+        return {lon:parseFloat(o.lon),lat:parseFloat(o.lat),
+          line1:[a.house_number,a.road].filter(Boolean).join(' ')||o.name||(o.display_name||'').split(',')[0],
+          line2:[(a.city||a.town||a.village||a.hamlet||a.county),a.state,a.postcode].filter(Boolean).join(', ')};
+      }).filter(function(x){return x.line1 && inBox(x.lat,x.lon);}).slice(0,6);
+    });
 }
-
+// Returns {list, net}: net=false means BOTH providers failed to respond (connectivity),
+// which is different from a provider responding with zero matches.
 function getSuggest(q){
-  return photonSuggest(q).then(function(list){
-    return (list && list.length) ? list : nominatimSuggest(q);
-  }).catch(function(){ return nominatimSuggest(q).catch(function(){ return []; }); });
+  return photonSuggest(q).then(function(l){
+    if(l && l.length) return {list:l, net:true};
+    return nominatimSuggest(q).then(function(l2){return {list:l2, net:true};})
+      .catch(function(){return {list:l, net:true};}); // photon answered, so we were online
+  }).catch(function(){
+    return nominatimSuggest(q).then(function(l2){return {list:l2, net:true};})
+      .catch(function(){return {list:[], net:false};}); // both providers unreachable
+  });
 }
-
-addr.addEventListener('input', function(){
-  picked = null;
-  var q = addr.value.trim();
-  goBtn.disabled = q.length < 5;
-  if(debounceT) clearTimeout(debounceT);
-  if(q.length < 3){ hideSuggest(); return; }
-  showLoading();
-  var myReq = ++reqSeq;
-  debounceT = setTimeout(function(){
-    getSuggest(q).then(function(list){
-      if(myReq !== reqSeq) return;
-      renderSuggest(list);
-    });
-  }, 250);
+addr.addEventListener('input',function(){
+  picked=null; var q=addr.value.trim(); goBtn.disabled=q.length<5;
+  if(debounceT)clearTimeout(debounceT);
+  if(q.length<3){hideSuggest();return;}
+  showLoading(); var my=++reqSeq;
+  debounceT=setTimeout(function(){getSuggest(q).then(function(res){if(my!==reqSeq)return;renderSuggest(res.list,res.net);});},250);
 });
-addr.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); hideSuggest(); run(); } });
-
-function showLoading(){
-  suggestBox.innerHTML = '<div class="p-4 text-sm text-gray-500 flex items-center gap-3"><span class="w-4 h-4 spinner text-navy inline-block"></span>Searching addresses&hellip;</div>';
-  suggestBox.classList.remove('hidden');
-  suggestBox.classList.add('flex');
-}
-function renderSuggest(list){
-  if(!list.length){ 
-    suggestBox.innerHTML='<div class="p-4 text-sm text-gray-500">No matches. Keep typing, or tap the button to search your full address.</div>'; 
-    return; 
+addr.addEventListener('keydown',function(e){
+  var open=suggestBox.style.display==='block'&&curList.length;
+  if(e.key==='ArrowDown'&&open){e.preventDefault();activeIdx=Math.min(activeIdx+1,curList.length-1);paintActive();}
+  else if(e.key==='ArrowUp'&&open){e.preventDefault();activeIdx=Math.max(activeIdx-1,0);paintActive();}
+  else if(e.key==='Enter'){e.preventDefault(); if(open&&activeIdx>=0){choose(curList[activeIdx]);} else {hideSuggest();run();}}
+  else if(e.key==='Escape'){hideSuggest();}
+});
+function showLoading(){suggestBox.innerHTML='<div class="s-load"><span class="spin" style="color:var(--navy)"></span>Searching addresses&hellip;</div>';suggestBox.style.display='block';addr.setAttribute('aria-expanded','true');}
+function renderSuggest(list, net){
+  curList=list||[]; activeIdx=-1;
+  if(!curList.length){
+    var msg = (net===false)
+      ? 'Address lookup can\'t connect right now. Type your full address with city and ZIP, then tap the button.'
+      : 'No matches yet. Add your street name (e.g. &ldquo;120 W Hickory St&rdquo;), or tap the button to search your full address.';
+    suggestBox.innerHTML='<div class="s-load">'+msg+'</div>';suggestBox.style.display='block';return;
   }
-  suggestBox.innerHTML = list.map(function(x){
-    return '<button type="button" class="w-full text-left px-4 py-3 hover:bg-blue-50 focus:bg-blue-50 focus:outline-none transition-colors" data-lon="'+x.lon+'" data-lat="'+x.lat+'" data-label="'+esc(x.line1+', '+x.line2)+'">' +
-      '<span class="block font-semibold text-navy text-[15px]">' + esc(x.line1) + '</span>' +
-      '<span class="block text-xs text-gray-500 mt-0.5">' + esc(x.line2) + '</span>' +
-      '</button>';
+  suggestBox.innerHTML=list.map(function(x,i){
+    return '<button type="button" role="option" data-i="'+i+'"><span class="s1">'+esc(x.line1)+'</span><span class="s2">'+esc(x.line2)+'</span></button>';
   }).join('');
-  suggestBox.classList.remove('hidden');
-  suggestBox.classList.add('flex');
-  Array.prototype.forEach.call(suggestBox.querySelectorAll('button'), function(b){
-    b.addEventListener('click', function(){
-      picked = {lon:parseFloat(b.getAttribute('data-lon')), lat:parseFloat(b.getAttribute('data-lat')), label:b.getAttribute('data-label')};
-      addr.value = b.getAttribute('data-label'); hideSuggest(); goBtn.disabled=false; run();
-    });
+  suggestBox.style.display='block'; addr.setAttribute('aria-expanded','true');
+  Array.prototype.forEach.call(suggestBox.querySelectorAll('button'),function(b){
+    b.addEventListener('click',function(){choose(curList[parseInt(b.getAttribute('data-i'),10)]);});
   });
 }
-function hideSuggest(){ suggestBox.classList.add('hidden'); suggestBox.classList.remove('flex'); suggestBox.innerHTML=''; }
-document.addEventListener('click', function(e){ if(!e.target.closest('.relative.z-30')) hideSuggest(); });
+function paintActive(){
+  var btns=suggestBox.querySelectorAll('button');
+  Array.prototype.forEach.call(btns,function(b,i){b.classList.toggle('active',i===activeIdx);if(i===activeIdx)b.scrollIntoView({block:'nearest'});});
+}
+function choose(x){
+  picked={lon:x.lon,lat:x.lat,label:x.line1+', '+x.line2};
+  addr.value=picked.label; hideSuggest(); goBtn.disabled=false; run();
+}
+function hideSuggest(){suggestBox.style.display='none';suggestBox.innerHTML='';curList=[];activeIdx=-1;addr.setAttribute('aria-expanded','false');}
+document.addEventListener('click',function(e){if(!e.target.closest('.addr-field'))hideSuggest();});
 
-/* ---------- STREAMING_CHUNK:Census Data Fetching ---------- */
-function censusJSONP(base, kv){
+/* ---------- Census jurisdiction via JSONP ---------- */
+function censusJSONP(base,kv){
   return new Promise(function(resolve,reject){
-    var cb = '__census_'+Date.now()+'_'+Math.floor(Math.random()*1e6);
-    var s = document.createElement('script'); var done=false;
-    window[cb] = function(data){ done=true; resolve(data); cleanup(); };
-    function cleanup(){ try{delete window[cb];}catch(e){window[cb]=undefined;} if(s.parentNode)s.parentNode.removeChild(s); }
-    s.onerror = function(){ if(!done){cleanup();reject(new Error('jsonp error'));} };
-    s.src = base+'?'+kv+'&'+CENSUS_PARAMS+'&callback='+cb;
+    var cb='__census_'+Date.now()+'_'+Math.floor(Math.random()*1e6);
+    var s=document.createElement('script'),done=false;
+    window[cb]=function(data){done=true;resolve(data);cleanup();};
+    function cleanup(){try{delete window[cb];}catch(e){window[cb]=undefined;}if(s.parentNode)s.parentNode.removeChild(s);}
+    s.onerror=function(){if(!done){cleanup();reject(new Error('jsonp error'));}};
+    s.src=base+'?'+kv+'&'+CENSUS_PARAMS+'&callback='+cb;
     document.body.appendChild(s);
-    setTimeout(function(){ if(!done){ cleanup(); reject(new Error('timeout')); } }, 9000);
+    setTimeout(function(){if(!done){cleanup();reject(new Error('timeout'));}},9000);
   });
 }
-function readGeos(geos){
-  var place=null, county=null;
-  if(geos){
-    var ip=geos['Incorporated Places']; if(ip&&ip[0]) place=ip[0].NAME;
-    var co=geos['Counties']; if(co&&co[0]) county=co[0].NAME;
-  }
-  return {place:place, county:county};
-}
-function jurisdictionFromCoords(lon,lat){
-  return censusJSONP(CENSUS_COORD,'x='+lon+'&y='+lat).then(function(data){
-    var r=data&&data.result?data.result:{}; return readGeos(r.geographies);
-  });
-}
+function readGeos(g){var place=null,county=null;if(g){var ip=g['Incorporated Places'];if(ip&&ip[0])place=ip[0].NAME;var co=g['Counties'];if(co&&co[0])county=co[0].NAME;}return {place:place,county:county};}
+function jurisdictionFromCoords(lon,lat){return censusJSONP(CENSUS_COORD,'x='+lon+'&y='+lat).then(function(d){var r=d&&d.result?d.result:{};return readGeos(r.geographies);});}
 
-/* ---------- STREAMING_CHUNK:Main Execution and Rendering ---------- */
+/* ---------- Run ---------- */
 function run(){
-  var res=document.getElementById('result');
-  hideSuggest();
-  var label = picked ? picked.label : addr.value.trim();
-  if(!label || label.length<5){ alert('Please enter your full street address.'); return; }
-  
-  res.classList.remove('hidden');
-  res.innerHTML='<div class="bg-white rounded-2xl shadow-sm p-6 text-center"><p class="font-bold text-navy flex items-center justify-center gap-3"><span class="w-5 h-5 spinner text-navy inline-block"></span>Finding your address and checking rules&hellip;</p></div>';
+  var res=document.getElementById('result'); hideSuggest();
+  var label=picked?picked.label:addr.value.trim();
+  if(!label||label.length<5){alert('Please enter your full street address.');return;}
+  res.style.display='block';
+  res.innerHTML='<div class="card"><p style="margin:0;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:10px"><span class="spin" style="color:var(--navy)"></span>Finding your address and checking which rules apply&hellip;</p></div>';
   res.scrollIntoView({behavior:'smooth',block:'start'});
-
-  var coordP;
-  if(picked){ coordP = Promise.resolve({lon:picked.lon, lat:picked.lat}); }
-  else {
-    coordP = getSuggest(label).then(function(list){
-      if(!list.length) throw new Error('no geocode');
-      picked = {lon:list[0].lon, lat:list[0].lat, label:list[0].line1+', '+list[0].line2};
-      label = picked.label;
-      return {lon:picked.lon, lat:picked.lat};
-    });
-  }
-  coordP.then(function(c){ return jurisdictionFromCoords(c.lon, c.lat); })
-    .then(function(info){ render(info, label); })
-    .catch(function(){ showFallback(label); });
+  var coordP = picked ? Promise.resolve({lon:picked.lon,lat:picked.lat})
+    : getSuggest(label).then(function(res){var list=res.list||[];if(!list.length)throw new Error('no geocode');picked={lon:list[0].lon,lat:list[0].lat,label:list[0].line1+', '+list[0].line2};label=picked.label;return {lon:picked.lon,lat:picked.lat};});
+  coordP.then(function(c){return jurisdictionFromCoords(c.lon,c.lat);})
+    .then(function(info){render(info,label);})
+    .catch(function(){showFallback(label);});
 }
-
-function prettyCity(name){ return name ? name.replace(/\s+(city|town|village|CDP)$/i,'') : name; }
-
-function createBanner(title, bgClass, label) {
-    return '<div class="rounded-2xl p-5 sm:p-6 text-white shadow-md ' + bgClass + '">' +
-           '<span class="block text-sm sm:text-base opacity-90 font-medium">Your address is</span>' +
-           '<span class="block text-2xl sm:text-3xl font-black text-gold mt-1 leading-tight">' + title + '</span>' +
-           '<span class="block text-sm font-semibold opacity-80 mt-3 pt-3 border-t border-white/20">' + esc(label) + '</span>' +
-           '</div>';
-}
-
-function render(info, label){
+function prettyCity(n){return n?n.replace(/\s+(city|town|village|CDP)$/i,''):n;}
+function banner(cls,big,label){return '<div class="banner '+cls+(cls==='city'?' pattern':'')+'"><span class="lead">Your address is</span><span class="big">'+big+'</span><span class="addr">'+esc(label)+'</span></div>';}
+function render(info,label){
   var res=document.getElementById('result');
-  var inDentonCounty = info.county && /denton county/i.test(info.county);
-  var html='', kind;
-  
-  if(info.place && /^denton city$/i.test(info.place)) kind='city';
-  else if(info.place) kind='other';
-  else kind='county';
-
-  if(kind==='city'){
-    html += createBanner('Inside the City of Denton', 'bg-navy pattern-bg', label);
-    html += '<div class="space-y-4 mt-6">' + CITY_RULES.join('') + '</div>';
-  } else if(kind==='county'){
-    html += createBanner('Unincorporated ' + (inDentonCounty?'Denton County':(info.county||'county')), 'bg-[#33507a]', label);
-    html += '<div class="space-y-4 mt-6">' + COUNTY_RULES.join('') + banBoxHTML() + '</div>';
-  } else {
-    var city=prettyCity(info.place);
-    html += createBanner('In the City of ' + esc(city), 'bg-red', label);
-    html += '<div class="bg-red-50 border-l-[6px] border-red rounded-xl p-5 mt-6">' +
-            '<p class="text-[10px] font-extrabold tracking-widest uppercase text-red mb-1">Heads up</p>' +
-            '<p class="text-gray-800 text-sm leading-relaxed">This tool details the City of Denton\'s code. <strong class="font-bold">' + esc(city) + '</strong> is a separate city'+(inDentonCounty?' in Denton County':'')+' and may adopt slightly different rules. The guidance below reflects the typical ordinances most cities share. Confirm specifics with your local fire marshal.</p>' +
-            '</div>';
-    html += '<div class="space-y-4 mt-4">' + CITY_RULES.join('') + '</div>';
-  }
-  
-  html+='<div class="text-center mt-10 mb-4"><button class="bg-gray-200 hover:bg-gray-300 text-navy font-bold py-3 px-8 rounded-full transition-colors text-sm" onclick="resetTool()">Check another address</button></div>';
-  res.innerHTML=html;
-  if(kind==='county'){ checkBurnBan(); }
+  var inDC=info.county&&/denton county/i.test(info.county), html='', kind;
+  if(info.place&&/^denton city$/i.test(info.place))kind='city';else if(info.place)kind='other';else kind='county';
+  if(kind==='city'){html+=banner('city','Inside the City of Denton',label)+CITY_RULES.join('');}
+  else if(kind==='county'){html+=banner('county','Unincorporated '+(inDC?'Denton County':(info.county||'county')),label)+COUNTY_RULES.join('')+banBoxHTML();}
+  else{var city=prettyCity(info.place);
+    html+=banner('other','In the City of '+esc(city),label)+
+      '<div class="rule warn" style="border-left-color:var(--red)"><p class="eyebrow" style="color:var(--red)">Heads up</p><div class="body"><p style="margin:0">This tool details the City of Denton\'s code. <strong>'+esc(city)+'</strong> is a separate city'+(inDC?' in Denton County':'')+' and may adopt slightly different rules. The guidance below reflects the typical city ordinances most Denton County cities share. Confirm specifics with the City of '+esc(city)+' or your fire marshal.</p></div></div>'+CITY_RULES.join('');}
+  html+='<div style="text-align:center;margin-top:20px"><button class="btn btn-ghost" onclick="resetTool()">Check another address</button></div>';
+  res.innerHTML=html; res.scrollIntoView({behavior:'smooth',block:'start'});
+  if(kind==='county')checkBurnBan();
 }
-
 function showFallback(label){
   var res=document.getElementById('result');
-  res.innerHTML = createBanner('Jurisdiction Unavailable', 'bg-warn', label) +
-    '<div class="bg-white rounded-2xl shadow-sm p-6 mt-6 border border-gray-100">' +
-    '<p class="text-gray-600 text-sm leading-relaxed mb-0">We could not automatically confirm your jurisdiction. Look up your address on the <a class="text-navy font-bold underline" href="https://gis.cityofdenton.com/" target="_blank" rel="noopener">City of Denton GIS map</a> or call <a class="text-navy font-bold underline" href="tel:9403498840">(940) 349-8840</a>. In the meantime, here are both rule sets. When in doubt, follow the stricter city rules.</p></div>'+
-    '<h2 class="text-2xl font-black text-navy mt-10 mb-4 px-2 border-b-2 border-gray-200 pb-2">If inside the city limits</h2><div class="space-y-4">'+CITY_RULES.join('')+'</div>'+
-    '<h2 class="text-2xl font-black text-navy mt-12 mb-4 px-2 border-b-2 border-gray-200 pb-2">If in unincorporated county</h2><div class="space-y-4">'+COUNTY_RULES.join('')+banBoxHTML()+'</div>'+
-    '<div class="text-center mt-10 mb-4"><button class="bg-gray-200 hover:bg-gray-300 text-navy font-bold py-3 px-8 rounded-full transition-colors text-sm" onclick="resetTool()">Try another address</button></div>';
+  res.innerHTML=banner('warn','Jurisdiction unavailable',label)+
+    '<div class="card"><p style="margin:0">We could not automatically confirm your jurisdiction. Look up your address on the <a class="link" href="https://gis.cityofdenton.com/" target="_blank" rel="noopener">City of Denton GIS map</a> or call the Fire Marshal\'s Office at <a class="link" href="tel:9403498840">(940) 349-8840</a>. In the meantime, here are both rule sets. When in doubt, follow the stricter city rules.</p></div>'+
+    '<p class="section-h">If you are inside the city limits</p>'+CITY_RULES.join('')+
+    '<p class="section-h">If you are in unincorporated county</p>'+COUNTY_RULES.join('')+banBoxHTML()+
+    '<div style="text-align:center;margin-top:20px"><button class="btn btn-ghost" onclick="resetTool()">Try another address</button></div>';
   checkBurnBan();
 }
+function resetTool(){picked=null;addr.value='';goBtn.disabled=true;var res=document.getElementById('result');res.style.display='none';res.innerHTML='';window.scrollTo({top:0,behavior:'smooth'});setTimeout(function(){addr.focus();},120);}
 
-function resetTool(){
-  picked=null; addr.value=''; goBtn.disabled=true;
-  var res=document.getElementById('result'); res.classList.add('hidden'); res.innerHTML='';
-  window.scrollTo({top:0,behavior:'smooth'}); 
-  setTimeout(function(){ addr.focus(); }, 100);
-}
-
-/* ---------- STREAMING_CHUNK:Burn Ban Status Logic ---------- */
+/* ---------- Live burn ban ---------- */
 function banBoxHTML(){
-  return '<div id="banBox" class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm mt-6 relative overflow-hidden">' +
-    '<div class="absolute top-0 left-0 w-1.5 h-full bg-gray-200" id="banDeco"></div>' +
-    '<p class="text-[10px] font-extrabold tracking-[0.2em] uppercase text-gray-500 mb-2 pl-3">Live county burn ban</p>'+
-    '<p id="banStatus" class="text-lg font-bold text-navy flex items-center gap-2 pl-3"><span class="w-4 h-4 spinner text-gray-400 inline-block"></span>Checking status&hellip;</p>'+
-    '<p class="text-xs text-gray-500 mt-2 pl-3" id="banNote">Pulling the latest from Texas A&amp;M Forest Service.</p>'+
-    '<div class="mt-4 pl-3"><a class="inline-flex items-center justify-center bg-gray-100 hover:bg-gray-200 text-navy font-bold text-xs py-2.5 px-4 rounded-lg transition-colors" href="'+COUNTY_BURN_PAGE+'" target="_blank" rel="noopener">Official county page &rarr;</a></div></div>';
+  return '<div id="banBox"><div class="deco" id="banDeco"></div><p class="eyebrow">Live county burn ban</p>'+
+    '<p id="banStatus"><span class="spin" style="color:var(--muted)"></span>Checking Denton County status&hellip;</p>'+
+    '<p id="banNote">Pulling the latest from Texas A&amp;M Forest Service.</p>'+
+    '<div class="act"><a class="btn-sm" href="'+COUNTY_BURN_PAGE+'" target="_blank" rel="noopener">Open the official county page &rarr;</a></div></div>';
 }
-function setBan(colorHex, bgClass, text, note){
-  var s=document.getElementById('banStatus'), n=document.getElementById('banNote'), d=document.getElementById('banDeco');
-  if(!s) return;
-  s.innerHTML='<span class="w-3.5 h-3.5 rounded-full inline-block shrink-0 shadow-sm" style="background-color:'+colorHex+'"></span>'+text;
-  if(n) n.innerHTML=note;
-  if(d) d.className = 'absolute top-0 left-0 w-1.5 h-full ' + bgClass;
+function setBan(color,deco,text,note){
+  var s=document.getElementById('banStatus'),n=document.getElementById('banNote'),d=document.getElementById('banDeco');
+  if(!s)return; s.innerHTML='<span class="dot" style="background:'+color+'"></span>'+text; if(n)n.innerHTML=note; if(d)d.style.background=color;
 }
 function checkBurnBan(){
-  if(!document.getElementById('banStatus')) return;
-  var done=false, timer=setTimeout(function(){ if(!done){done=true;fallbackBan();} },6000);
+  if(!document.getElementById('banStatus'))return;
+  var done=false,timer=setTimeout(function(){if(!done){done=true;fallbackBan();}},6000);
   try{
     fetch(TFS_BURNBAN_QUERY,{cache:'no-store'}).then(function(r){return r.json();}).then(function(data){
-      if(done)return; done=true; clearTimeout(timer);
+      if(done)return;done=true;clearTimeout(timer);
       var feats=(data&&data.features)?data.features:[];
       var banned=feats.some(function(f){var a=f.attributes||{};return Object.keys(a).some(function(k){return String(a[k]).trim().toLowerCase()==='denton';});});
-      if(banned){ setBan('#bf2726', 'bg-stop', '<span class="text-stop">Burn ban IN EFFECT</span>','All outdoor burning is prohibited. Confirm details on the official page.'); }
-      else{ setBan('#16794a', 'bg-ok', '<span class="text-ok">No burn ban</span> in effect','Outdoor burning is allowed only under Texas burning rules. Conditions change fast, so re-check before you burn.'); }
-    }).catch(function(){ if(!done){done=true;clearTimeout(timer);fallbackBan();} });
-  }catch(e){ if(!done){done=true;clearTimeout(timer);fallbackBan();} }
+      if(banned)setBan('#bf2726','#bf2726','<strong style="color:var(--stop)">Burn ban IN EFFECT</strong> for Denton County.','All outdoor burning is prohibited. Confirm details on the official page.');
+      else setBan('#16794a','#16794a','<strong style="color:var(--ok)">No burn ban</strong> in effect for Denton County right now.','Outdoor burning is allowed only under Texas burning rules. Conditions change fast, so re-check before you burn.');
+    }).catch(function(){if(!done){done=true;clearTimeout(timer);fallbackBan();}});
+  }catch(e){if(!done){done=true;clearTimeout(timer);fallbackBan();}}
 }
-function fallbackBan(){ setBan('#b45309', 'bg-warn', '<span class="text-warn">Live status unavailable</span>','The forest service feed did not respond. Tap the button below for the official status.'); }
+function fallbackBan(){setBan('#b45309','#b45309','<strong style="color:var(--warn)">Live status unavailable</strong> right now.','The forest service feed did not respond. Tap the button below for the official, current Denton County burn ban status.');}
+goBtn.addEventListener('click',run);
 
-goBtn.addEventListener('click', run);
-
-/* ---------- STREAMING_CHUNK:QR Modal and Share Logic ---------- */
-var shareUrl = (location.protocol.indexOf('http')===0) ? location.href.split('#')[0] : DEFAULT_URL;
-var qrFab=document.getElementById('qrFab'), 
-    qrOverlay=document.getElementById('qrOverlay'), 
-    qrModal=document.getElementById('qrModal'),
-    qrBackdrop=document.getElementById('qrBackdrop');
-var qrBuilt=false;
-
+/* ---------- QR share FAB ---------- */
+var shareUrl=(location.protocol.indexOf('http')===0)?location.href.split('#')[0]:DEFAULT_URL;
+var qrFab=document.getElementById('qrFab'),qrOverlay=document.getElementById('qrOverlay'),qrBuilt=false;
 function buildQR(){
-  if(qrBuilt) return;
-  var box=document.getElementById('qrCanvas');
-  try{
-    if(typeof QRCode==='undefined') throw new Error('lib');
-    new QRCode(box,{text:shareUrl,width:192,height:192,colorDark:'#152a40',colorLight:'#f9fafb',correctLevel:QRCode.CorrectLevel.M}); // #f9fafb matches bg-gray-50
-    qrBuilt=true;
-  }catch(e){
-    box.innerHTML='<img alt="QR code" width="192" height="192" src="https://api.qrserver.com/v1/create-qr-code/?size=192x192&color=152a40&bgcolor=f9fafb&data='+encodeURIComponent(shareUrl)+'" class="mix-blend-multiply" />';
-    qrBuilt=true;
-  }
+  if(qrBuilt)return; document.getElementById('qrUrl').textContent=shareUrl; var box=document.getElementById('qrCanvas');
+  try{ if(typeof QRCode==='undefined')throw new Error('lib');
+    new QRCode(box,{text:shareUrl,width:196,height:196,colorDark:'#152a40',colorLight:'#f7f8fa',correctLevel:QRCode.CorrectLevel.M}); qrBuilt=true;
+  }catch(e){ box.innerHTML='<img alt="QR code to open this tool" width="196" height="196" src="https://api.qrserver.com/v1/create-qr-code/?size=196x196&color=152a40&bgcolor=f7f8fa&data='+encodeURIComponent(shareUrl)+'" />'; qrBuilt=true; }
 }
-
-function openModal() {
-    buildQR();
-    qrOverlay.classList.remove('hidden');
-    qrOverlay.classList.add('flex');
-    
-    // Small delay to allow display:flex to apply before transitioning opacity/scale
-    setTimeout(function(){
-        qrBackdrop.classList.remove('opacity-0');
-        qrBackdrop.classList.add('opacity-100');
-        
-        qrModal.classList.remove('scale-95', 'opacity-0');
-        qrModal.classList.add('scale-100', 'opacity-100');
-    }, 10);
-}
-
-function closeModal() {
-    qrBackdrop.classList.remove('opacity-100');
-    qrBackdrop.classList.add('opacity-0');
-    
-    qrModal.classList.remove('scale-100', 'opacity-100');
-    qrModal.classList.add('scale-95', 'opacity-0');
-    
-    setTimeout(function(){
-        qrOverlay.classList.add('hidden');
-        qrOverlay.classList.remove('flex');
-    }, 300);
-}
-
-qrFab.addEventListener('click', openModal);
-document.getElementById('qrClose').addEventListener('click', closeModal);
-qrBackdrop.addEventListener('click', closeModal);
-
+function openQR(){buildQR();qrOverlay.style.display='flex';requestAnimationFrame(function(){qrOverlay.classList.add('open');});document.getElementById('qrClose').focus();}
+function closeQR(){qrOverlay.classList.remove('open');setTimeout(function(){qrOverlay.style.display='none';},240);}
+qrFab.addEventListener('click',openQR);
+document.getElementById('qrClose').addEventListener('click',closeQR);
+document.getElementById('qrBackdrop').addEventListener('click',closeQR);
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&qrOverlay.classList.contains('open'))closeQR();});
+document.getElementById('qrCopy').addEventListener('click',function(){
+  var btn=this; function ok(){btn.textContent='Copied!';setTimeout(function(){btn.textContent='Copy link';},1600);}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(shareUrl).then(ok).catch(ok);}
+  else{var t=document.createElement('textarea');t.value=shareUrl;document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(t);ok();}
+});
 </script>
 </body>
 </html>
